@@ -1,66 +1,60 @@
+# Salarvand System Management Tools
 
-# System Management Tools
+An all-in-one interactive launcher for server administration tools.
 
-An all-in-one system management toolkit with an interactive menu.
-
-## Quick Install
-
-Run the following command to download and execute the main script:
+## Quick install
 
 ```bash
 sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/Salarvand-Education/AS-All/main/Menu.sh)"
 ```
 
-## Available Tools
+## Available tools
 
-- **UFW Manager**  
-  Manage firewall rules and ports.
+- **UFW Manager** — SSH-aware firewall management; adds SSH rules before
+  enabling or resetting UFW.
+- **Hetzner Abuse** — atomic blocklist updates, private/local network
+  protection, exceptions, disable/recovery, and uninstall.
+- **Config VPS for Direct** — configure a VPS for direct use.
+- **Automated Reboot** — schedule automated reboots.
+- **HAProxy Setup** — install and configure HAProxy.
+- **Unbound DNS** — set up a local DNS resolver.
+- **Server Defender** — optional SSH port change with firewall preparation,
+  `sshd -t` validation, service detection, and rollback.
+- **AS-BBR Network Optimizer** — network optimization.
+- **Enable Root SSH** — enable root SSH access.
+- **Fail2Ban Setup** — protect against brute-force attacks.
 
-- **Hetzner Abuse**  
-  Handle abuse reports for Hetzner servers.
+## Launcher safety
 
-- **Config VPS for Direct**  
-  Configure your VPS for direct connection.
-
-- **Automated Reboot**  
-  Schedule automated system reboots.
-
-- **HAProxy Setup**  
-  Install and configure HAProxy as a load balancer.
-
-- **Unbound DNS**  
-  Set up a local DNS resolver using Unbound.
-
-- **Server Defender**  
-  Enhance server security with additional defenses.
-
-- **AS-BBR Network Optimizer**  
-  Optimize network performance using AS-BBR.
-
-- **Enable Root SSH**  
-  Enable root SSH access for your server.
-
-- **Fail2Ban Setup**  
-  Protect your server from brute-force attacks by setting up Fail2Ban.
+The launcher downloads each selected script to a temporary file, checks that
+the download is non-empty, runs `bash -n` before execution, and reports the
+real download/execution exit code. A failed `curl` no longer looks like a
+successful empty `bash -c` invocation.
 
 ## Requirements
 
-- **Root Access**: The script must be run as root or with sudo privileges.
-- **Ubuntu/Debian Based System**: The tools are designed to work on Ubuntu/Debian distributions.
-- **Active Internet Connection**: An active internet connection is required to download and install dependencies.
+- Root access
+- Debian/Ubuntu-based system for the firewall/SSH tools
+- Internet access to download the selected tool
 
-## How to Use
+## Important recovery note
 
-1. Run the installation command provided in the "Quick Install" section.
-2. Once the script starts, you will see an interactive menu with all available tools.
-3. Select the desired tool by entering its corresponding number and pressing Enter.
-4. Follow the on-screen instructions for each tool.
+For Hetzner Abuse, use **Disable blocking / restore access** or:
+
+```bash
+sudo bash Abuse.sh --disable --yes
+```
+
+For Server Defender, keep the old SSH port until the new port has been tested
+in a second terminal. If needed, restore the backup from
+`/tmp/server-defender-backup.*` through the provider console.
 
 ## Contributing
 
-Feel free to contribute to this project by submitting issues or pull requests. Your feedback is highly appreciated!
+Please include the exact command, distribution/version, and visible error
+output when opening an issue. For APT failures, attach
+`/var/log/salarvand-apt-update.log`; errors are no longer suppressed.
 
 ---
 
-Thank you for using System Management Tools!
- 😊
+Thank you for using Salarvand System Management Tools.

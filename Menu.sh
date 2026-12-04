@@ -1,5 +1,8 @@
-#!/bin/bash
-# Colors
+#!/usr/bin/env bash
+# Salarvand System Management Tools
+set -uo pipefail
+export LC_ALL=C
+
 RED='\033[0;31m'
 GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
@@ -8,22 +11,20 @@ CYAN='\033[0;36m'
 WHITE='\033[1;37m'
 NC='\033[0m'
 
-# Clear screen function
-clear_screen() {
-    clear
-    show_banner
+CURRENT_DOWNLOAD=""
+cleanup() {
+    [[ -n "$CURRENT_DOWNLOAD" && -f "$CURRENT_DOWNLOAD" ]] && rm -f "$CURRENT_DOWNLOAD"
 }
+trap cleanup EXIT
 
-# Check root
 check_root() {
-    if [[ $EUID -ne 0 ]]; then
-        echo -e "${RED}This script must be run as root${NC}"
-        echo -e "Please run with: ${YELLOW}sudo bash script.sh${NC}"
+    if [[ ${EUID:-$(id -u)} -ne 0 ]]; then
+        echo -e "${RED}This script must be run as root.${NC}"
+        echo -e "Please run with: ${YELLOW}sudo bash Menu.sh${NC}"
         exit 1
     fi
 }
 
-# Show banner
 show_banner() {
     echo -e "${BLUE}════════════════════════════════════════${NC}"
     echo -e "${WHITE}         System Management Tools        ${NC}"
@@ -31,128 +32,156 @@ show_banner() {
     echo
 }
 
-# Function to show script descriptions
+clear_screen() {
+    clear 2>/dev/null || true
+    show_banner
+}
+
 show_description() {
-    case $1 in
-        1) echo -e "   ${CYAN}└─ UFW Firewall Manager${NC}" ;;
-        2) echo -e "   ${CYAN}└─ Hetzner Abuse Handler${NC}" ;;
+    case "$1" in
+        1) echo -e "   ${CYAN}└─ UFW Firewall Manager (SSH-safe)${NC}" ;;
+        2) echo -e "   ${CYAN}└─ Hetzner Abuse Handler (safe/atomic)${NC}" ;;
         3) echo -e "   ${CYAN}└─ Config VPS for Direct${NC}" ;;
         4) echo -e "   ${CYAN}└─ Automated Reboot${NC}" ;;
         5) echo -e "   ${CYAN}└─ HAProxy Load Balancer${NC}" ;;
         6) echo -e "   ${CYAN}└─ Unbound DNS Resolver${NC}" ;;
-        7) echo -e "   ${CYAN}└─ Server Defender${NC}" ;;
+        7) echo -e "   ${CYAN}└─ Server Defender (SSH lockout protection)${NC}" ;;
         8) echo -e "   ${CYAN}└─ AS-BBR Network Optimizer${NC}" ;;
         9) echo -e "   ${CYAN}└─ Enable Root SSH Access${NC}" ;;
-        10) echo -e "   ${CYAN}└─ Fail2Ban Setup${NC}" ;; # New option added here
+        10) echo -e "   ${CYAN}└─ Fail2Ban Setup${NC}" ;;
     esac
 }
 
-# Main menu display function
 show_menu() {
     echo -e "${YELLOW}Available Tools:${NC}"
     echo
-    echo -e "${GREEN}1)${NC} UFW Manager"
-    show_description 1
-    echo
-    echo -e "${GREEN}2)${NC} Hetzner Abuse"
-    show_description 2
-    echo
-    echo -e "${GREEN}3)${NC} Config VPS for Direct"
-    show_description 3
-    echo
-    echo -e "${GREEN}4)${NC} Automated Reboot"
-    show_description 4
-    echo
-    echo -e "${GREEN}5)${NC} HAProxy Setup"
-    show_description 5
-    echo
-    echo -e "${GREEN}6)${NC} Unbound DNS"
-    show_description 6
-    echo
-    echo -e "${GREEN}7)${NC} Server Defender"
-    show_description 7
-    echo
-    echo -e "${GREEN}8)${NC} AS-BBR Network Optimizer"
-    show_description 8
-    echo
-    echo -e "${GREEN}9)${NC} Enable Root SSH"
-    show_description 9
-    echo
-    echo -e "${GREEN}10)${NC} Fail2Ban Setup" # New option added here
-    show_description 10
-    echo
+    local i
+    for i in 1 2 3 4 5 6 7 8 9 10; do
+        echo -e "${GREEN}${i})${NC} $(case "$i" in
+            1) echo 'UFW Manager' ;;
+            2) echo 'Hetzner Abuse' ;;
+            3) echo 'Config VPS for Direct' ;;
+            4) echo 'Automated Reboot' ;;
+            5) echo 'HAProxy Setup' ;;
+            6) echo 'Unbound DNS' ;;
+            7) echo 'Server Defender' ;;
+            8) echo 'AS-BBR Network Optimizer' ;;
+            9) echo 'Enable Root SSH' ;;
+            10) echo 'Fail2Ban Setup' ;;
+        esac)"
+        show_description "$i"
+        echo
+    done
     echo -e "${RED}0)${NC} Exit"
     echo
     echo -e "${BLUE}────────────────────────────────────────${NC}"
     echo -e "${YELLOW}Enter your choice [0-10]:${NC} \c"
 }
 
-# Functions to run scripts
-run_script() {
-    clear_screen
-    case $1 in
-        1) 
-            echo -e "${YELLOW}Running UFW Manager...${NC}"
-            sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/Salarvand-Education/Auto-ufw/main/ufw.sh)"
-            ;;
-        2)
-            echo -e "${YELLOW}Running Hetzner Abuse Handler...${NC}"
-            sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/Salarvand-Education/Hetzner-Abuse/main/Abuse.sh)"
-            ;;
-        3)
-            echo -e "${YELLOW}Running VPS Configuration for Direct...${NC}"
-            sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/Salarvand-Education/Direct/main/Direct.sh)"
-            ;;
-        4)
-            echo -e "${YELLOW}Running Automated Reboot...${NC}"
-            sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/Salarvand-Education/Areboot/main/Install.sh)"
-            ;;
-        5)
-            echo -e "${YELLOW}Running HAProxy Setup...${NC}"
-            sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/Salarvand-Education/Haproxy/main/Haproxy.sh)"
-            ;;
-        6)
-            echo -e "${YELLOW}Running Unbound DNS Setup...${NC}"
-            sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/Salarvand-Education/Unbound/main/install.sh)"
-            ;;
-        7)
-            echo -e "${YELLOW}Running Server Defender...${NC}"
-            sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/Salarvand-Education/Server-Defender/main/install.sh)"
-            ;;
-        8)
-            echo -e "${YELLOW}Running AS-BBR Network Optimizer...${NC}"
-            sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/Salarvand-Education/AS-BBR/main/AS-BBR.sh)"
-            ;;
-        9)
-            echo -e "${YELLOW}Running Enable Root SSH...${NC}"
-            sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/Salarvand-Education/Enable-Root/main/Run.sh)"
-            ;;
-        10) # New option added here
-            echo -e "${YELLOW}Running Fail2Ban Setup...${NC}"
-            sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/Salarvand-Education/fail2ban/main/fail2ban.sh)"
-            ;;
-    esac
-    if [ $? -ne 0 ]; then
-        echo -e "${RED}An error occurred!${NC}"
+run_remote_script() {
+    local name="$1" url="$2" tmp rc=0
+    tmp=$(mktemp /tmp/salarvand-tool.XXXXXX.sh)
+    CURRENT_DOWNLOAD="$tmp"
+    echo -e "${YELLOW}Downloading ${name}...${NC}"
+    if ! curl -fsSL --retry 3 --retry-delay 2 "$url" -o "$tmp"; then
+        echo -e "${RED}[ERROR]${NC} Failed to download ${name}. The error above is the real cause." >&2
+        rm -f "$tmp"
+        CURRENT_DOWNLOAD=""
+        return 1
     fi
-    
-    echo
-    read -p "Press Enter to return to main menu..."
+    if [[ ! -s "$tmp" ]]; then
+        echo -e "${RED}[ERROR]${NC} Downloaded file for ${name} is empty." >&2
+        rm -f "$tmp"
+        CURRENT_DOWNLOAD=""
+        return 1
+    fi
+    if ! bash -n "$tmp"; then
+        echo -e "${RED}[ERROR]${NC} Downloaded ${name} script has a syntax error and was not run." >&2
+        rm -f "$tmp"
+        CURRENT_DOWNLOAD=""
+        return 1
+    fi
+
+    echo -e "${YELLOW}Running ${name}...${NC}"
+    if bash "$tmp"; then
+        rc=0
+    else
+        rc=$?
+        echo -e "${RED}[ERROR]${NC} ${name} failed with exit code ${rc}." >&2
+    fi
+    rm -f "$tmp"
+    CURRENT_DOWNLOAD=""
+    return "$rc"
 }
 
-# Main loop
+run_script() {
+    clear_screen
+    local name="" url=""
+    case "$1" in
+        1)
+            name="UFW Manager"
+            url="https://raw.githubusercontent.com/Salarvand-Education/Auto-ufw/main/ufw.sh"
+            ;;
+        2)
+            name="Hetzner Abuse Handler"
+            url="https://raw.githubusercontent.com/Salarvand-Education/Hetzner-Abuse/main/Abuse.sh"
+            ;;
+        3)
+            name="VPS Configuration for Direct"
+            url="https://raw.githubusercontent.com/Salarvand-Education/Direct/main/Direct.sh"
+            ;;
+        4)
+            name="Automated Reboot"
+            url="https://raw.githubusercontent.com/Salarvand-Education/Areboot/main/Install.sh"
+            ;;
+        5)
+            name="HAProxy Setup"
+            url="https://raw.githubusercontent.com/Salarvand-Education/Haproxy/main/Haproxy.sh"
+            ;;
+        6)
+            name="Unbound DNS Setup"
+            url="https://raw.githubusercontent.com/Salarvand-Education/Unbound/main/install.sh"
+            ;;
+        7)
+            name="Server Defender"
+            url="https://raw.githubusercontent.com/Salarvand-Education/Server-Defender/main/install.sh"
+            ;;
+        8)
+            name="AS-BBR Network Optimizer"
+            url="https://raw.githubusercontent.com/Salarvand-Education/AS-BBR/main/AS-BBR.sh"
+            ;;
+        9)
+            name="Enable Root SSH"
+            url="https://raw.githubusercontent.com/Salarvand-Education/Enable-Root/main/Run.sh"
+            ;;
+        10)
+            name="Fail2Ban Setup"
+            url="https://raw.githubusercontent.com/Salarvand-Education/fail2ban/main/fail2ban.sh"
+            ;;
+        *) return 2 ;;
+    esac
+    run_remote_script "$name" "$url"
+}
+
 main() {
     check_root
     while true; do
         clear_screen
         show_menu
-        read choice
-        case $choice in
-            [1-9]|10) run_script $choice ;; # Updated to allow '10' as a valid choice
-            0) 
-                clear
+        local choice
+        read -r choice
+        case "$choice" in
+            [1-9]|10)
+                if ! run_script "$choice"; then
+                    echo -e "${RED}The selected tool did not complete successfully.${NC}"
+                fi
+                echo
+                read -r -p "Press Enter to return to main menu..."
+                ;;
+            0)
+                clear 2>/dev/null || true
                 echo -e "${GREEN}Thank you for using System Management Tools!${NC}"
-                exit 0 
+                exit 0
                 ;;
             *)
                 echo -e "${RED}Invalid option. Please try again.${NC}"
@@ -162,5 +191,4 @@ main() {
     done
 }
 
-# Start script
-main
+main "$@"
