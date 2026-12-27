@@ -49,6 +49,9 @@ show_description() {
         8) echo -e "   ${CYAN}└─ AS-BBR Network Optimizer${NC}" ;;
         9) echo -e "   ${CYAN}└─ Enable Root SSH Access${NC}" ;;
         10) echo -e "   ${CYAN}└─ Fail2Ban Setup${NC}" ;;
+        11) echo -e "   ${CYAN}└─ Port Forwarder (Xray)${NC}" ;;
+        12) echo -e "   ${CYAN}└─ AS-Tunnel (Traefik)${NC}" ;;
+        13) echo -e "   ${CYAN}└─ 6to4 Tunnel${NC}" ;;
     esac
 }
 
@@ -56,7 +59,7 @@ show_menu() {
     echo -e "${YELLOW}Available Tools:${NC}"
     echo
     local i
-    for i in 1 2 3 4 5 6 7 8 9 10; do
+    for i in 1 2 3 4 5 6 7 8 9 10 11 12 13; do
         echo -e "${GREEN}${i})${NC} $(case "$i" in
             1) echo 'UFW Manager' ;;
             2) echo 'Hetzner Abuse' ;;
@@ -68,6 +71,9 @@ show_menu() {
             8) echo 'AS-BBR Network Optimizer' ;;
             9) echo 'Enable Root SSH' ;;
             10) echo 'Fail2Ban Setup' ;;
+            11) echo 'Port Forwarder' ;;
+            12) echo 'AS-Tunnel' ;;
+            13) echo '6to4 Tunnel' ;;
         esac)"
         show_description "$i"
         echo
@@ -75,7 +81,7 @@ show_menu() {
     echo -e "${RED}0)${NC} Exit"
     echo
     echo -e "${BLUE}────────────────────────────────────────${NC}"
-    echo -e "${YELLOW}Enter your choice [0-10]:${NC} \c"
+    echo -e "${YELLOW}Enter your choice [0-13]:${NC} \c"
 }
 
 run_remote_script() {
@@ -158,6 +164,18 @@ run_script() {
             name="Fail2Ban Setup"
             url="https://raw.githubusercontent.com/Salarvand-Education/fail2ban/main/fail2ban.sh"
             ;;
+        11)
+            name="Port Forwarder"
+            url="https://raw.githubusercontent.com/Salarvand-Education/Port-forwarder/main/install.sh"
+            ;;
+        12)
+            name="AS-Tunnel"
+            url="https://raw.githubusercontent.com/Salarvand-Education/AS-Tunnel/main/menu.sh"
+            ;;
+        13)
+            name="6to4 Tunnel"
+            url="https://raw.githubusercontent.com/Salarvand-Education/6to4/main/install.sh"
+            ;;
         *) return 2 ;;
     esac
     run_remote_script "$name" "$url"
@@ -171,7 +189,7 @@ main() {
         local choice
         read -r choice
         case "$choice" in
-            [1-9]|10)
+            [1-9]|1[0-3])
                 if ! run_script "$choice"; then
                     echo -e "${RED}The selected tool did not complete successfully.${NC}"
                 fi

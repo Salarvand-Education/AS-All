@@ -23,6 +23,9 @@ sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/Salarvand-Education
 - **AS-BBR Network Optimizer** — network optimization.
 - **Enable Root SSH** — enable root SSH access.
 - **Fail2Ban Setup** — protect against brute-force attacks.
+- **Port Forwarder** — forward ports with an Xray tunnel inbound.
+- **AS-Tunnel** — Traefik TCP tunnels.
+- **6to4 Tunnel** — configure 6to4 tunnels.
 
 ## Launcher safety
 
