@@ -1,0 +1,16 @@
+name: Lint
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Shell syntax
+        run: for f in $(git ls-files '*.sh'); do bash -n "$f"; done
+      - name: ShellCheck (errors only)
+        run: git ls-files -z '*.sh' | xargs -0 -r shellcheck -S error
+      - name: Python syntax
+        run: git ls-files -z '*.py' | xargs -0 -r python3 -m py_compile
