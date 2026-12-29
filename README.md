@@ -10,22 +10,21 @@ sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/Salarvand-Education
 
 ## Available tools
 
-- **UFW Manager** — SSH-aware firewall management; adds SSH rules before
-  enabling or resetting UFW.
-- **Hetzner Abuse** — atomic blocklist updates, private/local network
-  protection, exceptions, disable/recovery, and uninstall.
-- **Config VPS for Direct** — configure a VPS for direct use.
-- **Automated Reboot** — schedule automated reboots.
-- **HAProxy Setup** — install and configure HAProxy.
-- **Unbound DNS** — set up a local DNS resolver.
-- **Server Defender** — optional SSH port change with firewall preparation,
-  `sshd -t` validation, service detection, and rollback.
-- **AS-BBR Network Optimizer** — network optimization.
-- **Enable Root SSH** — enable root SSH access.
-- **Fail2Ban Setup** — protect against brute-force attacks.
-- **Port Forwarder** — forward ports with an Xray tunnel inbound.
-- **AS-Tunnel** — Traefik TCP tunnels.
-- **6to4 Tunnel** — configure 6to4 tunnels.
+| # | Tool | What it does |
+|---|------|--------------|
+| 1 | [UFW Manager](https://github.com/Salarvand-Education/Auto-ufw) | Firewall management that allows your SSH port before UFW is enabled or reset. |
+| 2 | [Hetzner Abuse](https://github.com/Salarvand-Education/Hetzner-Abuse) | Blocks outgoing traffic to reported IP ranges, with automatic updates, exceptions, disable and uninstall. |
+| 3 | [Config VPS for Direct](https://github.com/Salarvand-Education/Direct) | Installs nginx and deploys a random website template as a decoy site. |
+| 4 | [Automated Reboot](https://github.com/Salarvand-Education/Areboot) | Schedules reboots with cron, with a cleanup before each one. Also has a full maintenance option (update and cleanup; it closes non-SSH connections). |
+| 5 | [HAProxy Setup](https://github.com/Salarvand-Education/Haproxy) | Installs HAProxy and manages IPv4/IPv6 forwarding rules. |
+| 6 | [Unbound DNS](https://github.com/Salarvand-Education/Unbound) | Installs, configures or removes a local DNS resolver. |
+| 7 | [Server Defender](https://github.com/Salarvand-Education/Server-Defender) | Optional SSH port change (off by default, old port stays open), Hetzner Abuse protection (on by default) and optional UFW manager. |
+| 8 | [AS-BBR Network Optimizer](https://github.com/Salarvand-Education/AS-BBR) | TCP BBR and buffer tuning, DNS fix, MTU finder, and restore of original settings. |
+| 9 | [Enable Root SSH](https://github.com/Salarvand-Education/Enable-Root) | Enables root login with an SSH key (default) or a password (asks for confirmation). |
+| 10 | [Fail2Ban Setup](https://github.com/Salarvand-Education/Fail2ban) | Installs or removes Fail2Ban, sets ban time and retries, shows status. |
+| 11 | [Port Forwarder](https://github.com/Salarvand-Education/Port-forwarder) | Forwards TCP/UDP ports and port ranges with Xray, with config backups. |
+| 12 | [AS-Tunnel](https://github.com/Salarvand-Education/AS-Tunnel) | Creates and manages Traefik TCP tunnels over IPv4/IPv6. |
+| 13 | [6to4 Tunnel](https://github.com/Salarvand-Education/6to4) | Sets up 6to4 and related IPv6 tunnels (GRE6, IP6IP6, optional IPsec). |
 
 ## Launcher safety
 
@@ -37,7 +36,7 @@ successful empty `bash -c` invocation.
 ## Requirements
 
 - Root access
-- Debian/Ubuntu-based system for the firewall/SSH tools
+- Debian/Ubuntu-based system (the tools use `apt`; some have partial support for other distributions)
 - Internet access to download the selected tool
 
 ## Important recovery note
@@ -45,6 +44,7 @@ successful empty `bash -c` invocation.
 For Hetzner Abuse, use **Disable blocking / restore access** or:
 
 ```bash
+curl -fsSLO https://raw.githubusercontent.com/Salarvand-Education/Hetzner-Abuse/main/Abuse.sh
 sudo bash Abuse.sh --disable --yes
 ```
 
